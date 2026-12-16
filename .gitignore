@@ -1,0 +1,9 @@
+node_modules/
+test-results/
+playwright-report/
+
+# Course skills stay local (not ours to publish)
+.claude/skills/
+
+# macOS
+.DS_Store
