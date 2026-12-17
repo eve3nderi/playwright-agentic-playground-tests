@@ -43,4 +43,10 @@ test.describe('Booking Portal', { tag: '@regression' }, () => {
       phone: '07700900123',
     });
   });
+
+  test('User sees an error when the booking server fails', async ({ pom }) => {
+    await pom.bookingPortalPage.fillBooking(booking);
+    await pom.bookingPortalPage.confirmReservationWithServerResponse(500);
+    await pom.bookingPortalPage.expectReservationFailed('Something went wrong. Please try again.');
+  });
 });

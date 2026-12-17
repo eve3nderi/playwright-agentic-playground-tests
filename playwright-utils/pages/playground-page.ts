@@ -12,5 +12,7 @@ export class PlaygroundPage {
   async openBookingPortal() {
     await this.page.getByRole('link', { name: 'Open Booking Portal →' }).click();
     await expect(this.page).toHaveURL(/\/Restaurant-Booking\/index\.html$/);
+    // The form ignores input until its script has run, which can be after the URL changes.
+    await this.page.waitForLoadState('load');
   }
 }

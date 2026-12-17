@@ -47,6 +47,13 @@ export class BookingPortalPage {
     await expect(this.page.getByText(/^WDU-\d{6}$/)).toBeVisible();
   }
 
+  async expectReservationFailed(message: string) {
+    await expect(this.page.getByText(message)).toBeVisible();
+    // The user stays on the review step and can try again.
+    await expect(this.page.getByRole('button', { name: 'Confirm Reservation' })).toBeEnabled();
+    await expect(this.page.getByRole('heading', { name: 'Reservation confirmed!' })).toBeHidden();
+  }
+
   async expectReservationSentToServer(sentRequest: Request, expectedData: Record<string, string>) {
     expect(sentRequest.method()).toBe('POST');
     expect(sentRequest.postDataJSON()).toEqual(expectedData);
