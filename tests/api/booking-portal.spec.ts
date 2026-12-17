@@ -49,4 +49,17 @@ test.describe('Booking Portal', { tag: '@regression' }, () => {
     await pom.bookingPortalPage.confirmReservationWithServerResponse(500);
     await pom.bookingPortalPage.expectReservationFailed('Something went wrong. Please try again.');
   });
+
+  test('User can retry after the booking server fails', async ({ pom }) => {
+    await pom.bookingPortalPage.fillBooking(booking);
+    await pom.bookingPortalPage.confirmReservationWithServerResponse(500);
+    await pom.bookingPortalPage.expectReservationFailed('Something went wrong. Please try again.');
+    await pom.bookingPortalPage.confirmReservationWithServerResponse(201);
+    await pom.bookingPortalPage.expectReservationConfirmed([
+      '2 guests',
+      'Standard Table',
+      `${booking.date} at 5:00 PM`,
+      'Ada Lovelace',
+    ]);
+  });
 });

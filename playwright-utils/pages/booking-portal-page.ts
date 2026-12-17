@@ -32,6 +32,7 @@ export class BookingPortalPage {
   }
 
   // Fakes the booking server's answer and returns the request the page sent to it.
+  // Calling it again replaces the earlier answer: Playwright uses the newest matching route.
   async confirmReservationWithServerResponse(status: number): Promise<Request> {
     await this.page.route('**/api/mock/reservations', (route) => route.fulfill({ status, json: {} }));
     const sentRequest = this.page.waitForRequest('**/api/mock/reservations');
