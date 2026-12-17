@@ -8,4 +8,9 @@ export class PlaygroundPage {
     await this.page.goto('');
     await expect(this.page.getByRole('heading', { name: 'AI Testing Playground', level: 1 })).toBeVisible();
   }
+
+  async openBookingPortal() {
+    await this.page.getByRole('link', { name: 'Open Booking Portal →' }).click();
+    await expect(this.page).toHaveURL(/\/Restaurant-Booking\/index\.html$/);
+  }
 }

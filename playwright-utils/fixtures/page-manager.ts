@@ -6,6 +6,7 @@ import { MovingTargetComponent } from '../pages/moving-target-component';
 import { InvisibleSuccessComponent } from '../pages/invisible-success-component';
 import { ToastComponent } from '../pages/toast-component';
 import { ApiInterceptComponent } from '../pages/api-intercept-component';
+import { BookingPortalPage } from '../pages/booking-portal-page';
 
 export class PageManager {
   readonly playgroundPage: PlaygroundPage;
@@ -15,6 +16,7 @@ export class PageManager {
   readonly invisibleSuccessComponent: InvisibleSuccessComponent;
   readonly toastComponent: ToastComponent;
   readonly apiInterceptComponent: ApiInterceptComponent;
+  readonly bookingPortalPage: BookingPortalPage;
 
   constructor(page: Page) {
     this.playgroundPage = new PlaygroundPage(page);
@@ -24,5 +26,6 @@ export class PageManager {
     this.invisibleSuccessComponent = new InvisibleSuccessComponent(page);
     this.toastComponent = new ToastComponent(page);
     this.apiInterceptComponent = new ApiInterceptComponent(page);
+    this.bookingPortalPage = new BookingPortalPage(page);
   }
 }
