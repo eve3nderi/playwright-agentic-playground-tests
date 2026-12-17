@@ -22,8 +22,14 @@ npm run report                             # open the HTML report from the last 
 - Tests run in **Chromium only**, **headed** (`headless: false`) and maximized. Firefox and WebKit are commented out in the config; WebKit can't run on this Mac (macOS 14 only gets a frozen WebKit build that this Playwright version can't drive).
 - `fullyParallel: false`; the reporter is HTML; traces are kept on failure (`test-results/`).
 - Tests use `page.goto('')` — the `baseURL` already points at the AI Playground page, which counts as the home page.
-- Tests are organised by course section: `tests/section<N>/<challenge>.spec.ts`.
+- Tests are organised by course section: `tests/section<N>/<challenge>.spec.ts`. Tests that fake or check server traffic (`page.route`) go in `tests/api/`.
 - Git repository (branch `main`). `.claude/skills/` is kept out of git (course material); `CLAUDE.md` and `rules/` are committed.
+
+## Behaviour rules
+
+- If a request is unclear, or doesn't say which challenge or file it means, ask one question before acting
+- Before editing, confirm the target file if the request didn't name it
+- Use Plan mode for refactors or changes that span more than one challenge
 
 ## Claude setup (`.claude/`)
 
@@ -55,6 +61,6 @@ Two rule files in `.claude/rules/` load automatically when working in `tests/`:
 - `playwright-scripting.md` — how each line of a test is written: user-facing locators first (IDs only as a fallback on pages we don't own), auto-retrying assertions, no fixed waits or preemptive timeouts, user-behaviour test titles, and running the tests plus `npm run typecheck` before and after each change. Wins on assertions if the two disagree.
 - `playwright-architecture.md` — how tests are organised: page objects (one component per challenge card) in `playwright-utils/`, reached through the `pom` fixture.
 
-The specs in `tests/section3/` use page objects: one component per challenge card in `playwright-utils/pages/`, plus a shared `ToastComponent` for the page-wide toast, opened through `PlaygroundPage.open()`.
+The specs in `tests/section3/` use page objects: one component per challenge card in `playwright-utils/pages/`, plus a shared `ToastComponent` for the page-wide toast, opened through `PlaygroundPage.open()`. The specs in `tests/api/` fake server answers with `page.route`: the API Intercept card, and the Booking Portal (a separate page with its own `BookingPortalPage`, reached through `PlaygroundPage.openBookingPortal()`).
 
 Tests check what a real user sees: if the user can't see an outcome, the test must fail. `invisible-success.spec.ts` fails on purpose for this reason (the page hides its confirmation), so `npm test` currently reports 1 expected failure.
