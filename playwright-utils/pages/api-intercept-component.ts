@@ -12,6 +12,20 @@ export class ApiInterceptComponent {
     await this.page.getByRole('button', { name: 'Fetch User Data' }).click();
   }
 
+  // Answers the user-list request from a RECORDING of the real server (a HAR file),
+  // instead of contacting the server or using made-up data.
+  //  - Normal runs (replay): the answer comes from the file. No server call at all.
+  //  - Re-recording: run with UPDATE_HAR=1 and the test calls the REAL server once,
+  //    saving its answer into the file. Use this when the partner changes their data.
+  async fetchUserDataFromRecording(recordingFile: string) {
+    await this.page.routeFromHAR(recordingFile, {
+      url: '**/api/user.json',        // only this request is recorded or replayed
+      update: !!process.env.UPDATE_HAR,
+      updateContent: 'embed',         // keep the response inside the one .har file
+    });
+    await this.page.getByRole('button', { name: 'Fetch User Data' }).click();
+  }
+
   async expectStatusMessage(message: string) {
     const statusMessage = this.page.locator('#intercept-status');
     await expect(statusMessage).toHaveText(message);

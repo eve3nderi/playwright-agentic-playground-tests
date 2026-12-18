@@ -15,6 +15,7 @@ npx playwright test -g "User sees a confirmation"         # one test by title
 npx playwright test <file> --repeat-each=5                # check a flaky/timing test is stable
 npm run typecheck                          # tsc --noEmit; npm test does NOT type-check
 npm run report                             # open the HTML report from the last run
+UPDATE_HAR=1 npx playwright test -g "recorded"   # re-record the real user list (HAR) after the site's data changes
 ```
 
 ## Setup notes
