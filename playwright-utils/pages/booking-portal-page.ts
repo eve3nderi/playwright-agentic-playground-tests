@@ -29,17 +29,29 @@ export class BookingPortalPage {
   // The page object gets the browser tab when it's created (by the PageManager).
   constructor(private page: Page) {}
 
+  // STEP 1 ONLY: Party & Table. Picks a party size and a table type, then clicks
+  // "Choose Date & Time →". Both choices are optional, so a test can leave one or
+  // both out to check the error the user gets. This method does NOT check where the
+  // form ends up: a valid choice moves on to step 2, an invalid one stays on step 1,
+  // and each test checks the outcome it expects.
+  async choosePartyAndTable(partySize?: string, tableType?: string) {
+    // The dropdown has a <label> "Party size", so we find it by that label.
+    if (partySize) await this.page.getByLabel('Party size').selectOption(partySize);
+    // The table types are buttons; the name match is partial, so 'Standard Table'
+    // finds the button "Standard Table Up to 6 guests Free".
+    if (tableType) await this.page.getByRole('button', { name: tableType }).click();
+    await this.page.getByRole('button', { name: 'Choose Date & Time →' }).click();
+  }
+
   // Fills steps 1–3 of the form and stops on step 4 (the review screen),
   // just before "Confirm Reservation". Every locator below finds elements the way a
   // user does: by their label (getByLabel) or by role and visible name (getByRole).
   async fillBooking(booking: Booking) {
-    // STEP 1: Party & Table
-    // The dropdown has a <label> "Party size", so we find it by that label.
-    await this.page.getByLabel('Party size').selectOption(booking.partySize);
-    // The table types are buttons; the name match is partial, so 'Standard Table'
-    // finds the button "Standard Table Up to 6 guests Free".
-    await this.page.getByRole('button', { name: booking.tableType }).click();
-    await this.page.getByRole('button', { name: 'Choose Date & Time →' }).click();
+    // STEP 1: Party & Table (reuses the step-1 method above).
+    await this.choosePartyAndTable(booking.partySize, booking.tableType);
+    // A valid booking must move on to step 2. Checking its heading makes sure of that
+    // before we start clicking the calendar.
+    await expect(this.page.getByRole('heading', { name: 'Date & Time', level: 2 })).toBeVisible();
 
     // STEP 2: Date & Time
     // Which days can be booked changes every day: past days are disabled, and two days
@@ -114,6 +126,25 @@ export class BookingPortalPage {
     // The booking reference is random every time (e.g. WDU-519889), so we check its
     // FORMAT: "WDU-" followed by exactly 6 digits. ^ and $ mean "nothing before or after".
     await expect(successScreen.getByText(/^WDU-\d{6}$/)).toBeVisible();
+  }
+
+  // CHECK: step 1 rejected the user's choice. The user sees `error` and the form
+  // does NOT move on to step 2.
+  async expectStillOnPartyAndTable(error: string) {
+    // 1. The user can see the error, INSIDE the step-1 box ("Party & Table" section).
+    //    Looking only there means the test fails if the error ever shows up in the
+    //    wrong place (e.g. another step or a page banner), where the user would miss it.
+    //    The error lines have no role, so we find them by their text; exact: true means
+    //    the WHOLE message must match.
+    const partyAndTableStep = this.page.locator('section', {
+      has: this.page.getByRole('heading', { name: 'Party & Table', level: 2 }),
+    });
+    await expect(partyAndTableStep.getByText(error, { exact: true })).toBeVisible();
+    // 2. The user is still on step 1...
+    await expect(this.page.getByRole('heading', { name: 'Party & Table', level: 2 })).toBeVisible();
+    // 3. ...and step 2 did not open. Checked AFTER the error appears, so the page has
+    //    already reacted to the click (a "not shown" check run too early proves nothing).
+    await expect(this.page.getByRole('heading', { name: 'Date & Time', level: 2 })).toBeHidden();
   }
 
   // CHECK: the booking failed in a way the user can recover from.

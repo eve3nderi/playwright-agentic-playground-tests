@@ -201,7 +201,7 @@ projects: [
 
 `tests/` is for spec files and setup files only — everything executable by the test runner. All support code lives in `playwright-utils/`.
 
-In this project, specs are grouped by course section (`tests/section<N>/<challenge>.spec.ts`), not by user role. Tests that fake or check server traffic (`page.route`) go in `tests/api/`. The AI Playground is one page made of challenge cards, so each card is a component-level page object; a separate page reached from it (such as the Booking Portal) gets a page-level object.
+In this project, specs are grouped by course section (`tests/section<N>/<challenge>.spec.ts`), not by user role. Tests that fake or check server traffic (`page.route`) go in `tests/api/`; Booking Portal form rules (no server involved) go in `tests/booking/`. The AI Playground is one page made of challenge cards, so each card is a component-level page object; a separate page reached from it (such as the Booking Portal) gets a page-level object.
 
 ```
 tests/
@@ -213,6 +213,8 @@ tests/
   api/                       # Tests that fake or check server traffic (page.route)
     api-intercept.spec.ts
     booking-portal.spec.ts
+  booking/                   # Booking Portal form rules (validation, table types); no server
+    booking-form.spec.ts
 
 playwright-utils/
   fixtures/
