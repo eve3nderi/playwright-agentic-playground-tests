@@ -23,7 +23,7 @@ UPDATE_HAR=1 npx playwright test -g "recorded"   # re-record the real user list 
 - Tests run in **Chromium only**: **headed** and maximized locally, **headless** at 1920×1080 in CI (switched by `process.env.CI`). Firefox and WebKit are commented out in the config; WebKit can't run on this Mac (macOS 14 only gets a frozen WebKit build that this Playwright version can't drive).
 - `fullyParallel: false`; the reporter is HTML; traces are kept on failure (`test-results/`).
 - Tests use `page.goto('')` — the `baseURL` already points at the AI Playground page, which counts as the home page.
-- Tests are organised by course section: `tests/section<N>/<challenge>.spec.ts`. Tests that fake or check server traffic (`page.route`) go in `tests/api/`.
+- Tests are organised by course section: `tests/section<N>/<challenge>.spec.ts`. Tests that fake or check server traffic (`page.route`) go in `tests/api/`; Booking Portal form rules (no server involved) go in `tests/booking/`.
 - Git repository (branch `main`). `.claude/skills/` is kept out of git (course material); `CLAUDE.md` and `rules/` are committed.
 
 ## Behaviour rules

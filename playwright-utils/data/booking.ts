@@ -40,3 +40,27 @@ export const bookingSentData = {
   email: booking.email,
   phone: '07700900123',
 };
+
+// STEP 1 RULES ("Party & Table"): combinations the form must REJECT.
+// Each one is just past a table type's limit ("boundary values"), where bugs hide:
+//  - Standard Table seats up to 6, so 7 is one too many
+//  - Group Booking is for 7 or more, so 6 is one too few
+//  - Private Dining needs at least 2, so 1 is one too few
+// The spec creates one test per entry. To add a case, add one line here.
+export const rejectedPartyChoices = [
+  {
+    partySize: '7',
+    tableType: 'Standard Table',
+    error: 'Standard tables seat up to 6. Choose Group Booking for larger parties.',
+  },
+  {
+    partySize: '6',
+    tableType: 'Group Booking',
+    error: 'Group Booking is for parties of 7 or more. Choose Standard Table for up to 6 guests.',
+  },
+  {
+    partySize: '1',
+    tableType: 'Private Dining',
+    error: 'Private Dining requires at least 2 guests.',
+  },
+];
