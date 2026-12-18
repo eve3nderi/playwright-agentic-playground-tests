@@ -1,6 +1,6 @@
 import { test } from '../../playwright-utils/fixtures';
 
-test.describe('Flaky Loader', () => {
+test.describe('Flaky Loader', { tag: '@regression' }, () => {
   test.beforeEach(async ({ pom }) => {
     await pom.playgroundPage.open();
   });

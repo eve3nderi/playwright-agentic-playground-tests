@@ -667,6 +667,7 @@ Never do any of these just to turn a test green:
 - Loosen a check (`toHaveText` → `toContainText`, exact → partial, specific → `toBeAttached()`)
 - Remove an assertion, or swap a visibility check for a text-only check
 - Add `test.skip`, `test.fixme`, or wrap steps in `try/catch` to swallow errors
+  - Exception: a **known, reported app bug** may be marked with `test.fail()` plus a comment explaining the bug, so CI stays meaningful. Never change an assertion to do this; the test must still fail while the bug exists, and turns red once it is fixed. Caution: `test.fail()` also passes if the test fails for a *different* reason (e.g. a renamed field), so re-check an expected-fail test by hand whenever its page changes.
 - Mock the server or add retries so a real failure is hidden
 - Raise a timeout without evidence the step is just slow
 

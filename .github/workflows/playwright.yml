@@ -1,0 +1,93 @@
+# GITHUB ACTIONS: RUN THE PLAYWRIGHT TESTS AUTOMATICALLY
+# GitHub reads this file and runs the steps below on its own computers ("runners").
+# It works as a QUALITY GATE in two stages:
+#   1. smoke      - the few most important tests (tagged @smoke). Fast. Must pass.
+#   2. regression - every test. Runs only if smoke passed.
+# If a test fails, the trace (a recording of the test) is saved so it can be
+# downloaded and debugged, for example with the /pw-debug-actions skill.
+
+name: Playwright tests
+
+# WHEN to run:
+on:
+  push:
+    branches: [main]   # every time code lands on main
+  pull_request:        # every pull request, before it is merged
+  workflow_dispatch:   # a "Run workflow" button on the Actions tab, for manual runs
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # STAGE 1: SMOKE. If any of these fail, stop: something important is broken.
+  # ---------------------------------------------------------------------------
+  smoke:
+    runs-on: ubuntu-latest   # a fresh Linux machine for every run
+    timeout-minutes: 15      # safety net: stop a stuck run instead of waiting forever
+    steps:
+      # Download this repository's code onto the runner.
+      - uses: actions/checkout@v4
+
+      # Install Node.js (same major version as on our Mac). `cache: npm` re-uses
+      # downloaded packages between runs, so installs are faster.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+
+      # Install the exact package versions from package-lock.json.
+      - run: npm ci
+
+      # Check the TypeScript compiles. `npm test` doesn't do this on its own.
+      - run: npm run typecheck
+
+      # Download Chromium plus the Linux libraries it needs.
+      - run: npx playwright install --with-deps chromium
+
+      # Run only the tests tagged @smoke. CI=true is set by GitHub automatically, so
+      # playwright.config.ts switches to headless mode, retries and the github reporter.
+      - run: npx playwright test --grep @smoke
+
+      # If something failed, save the traces and the HTML report as downloadable files.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-results   # the name /pw-debug-actions looks for
+          path: test-results/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # STAGE 2: REGRESSION. The full suite, only after smoke has passed.
+  # ---------------------------------------------------------------------------
+  regression:
+    needs: smoke             # wait for smoke, and skip this job if smoke failed
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      # Run every test.
+      - run: npx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14

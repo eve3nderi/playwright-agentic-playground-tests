@@ -1,6 +1,6 @@
 import { test } from '../../playwright-utils/fixtures';
 
-test.describe('Moving Target', () => {
+test.describe('Moving Target', { tag: '@regression' }, () => {
   test.beforeEach(async ({ pom }) => {
     await pom.playgroundPage.open();
   });

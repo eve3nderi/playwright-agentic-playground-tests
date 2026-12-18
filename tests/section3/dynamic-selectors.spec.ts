@@ -1,11 +1,12 @@
 import { test } from '../../playwright-utils/fixtures';
 
-test.describe('Dynamic Selectors', () => {
+test.describe('Dynamic Selectors', { tag: '@regression' }, () => {
   test.beforeEach(async ({ pom }) => {
     await pom.playgroundPage.open();
   });
 
-  test('User can log in with a username and password', async ({ pom }) => {
+  // @smoke: quick check that the Playground page works at all.
+  test('User can log in with a username and password', { tag: '@smoke' }, async ({ pom }) => {
     await pom.dynamicLoginComponent.loginWithCredentials('testuser', 'Password123');
     await pom.dynamicLoginComponent.expectLoginMessage('Login successful');
   });

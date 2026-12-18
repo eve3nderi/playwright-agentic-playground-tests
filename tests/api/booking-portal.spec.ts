@@ -29,7 +29,8 @@ test.describe('Booking Portal', { tag: '@regression' }, () => {
   });
 
   // HAPPY PATH: the server accepts the booking and the user sees a confirmation.
-  test('User can book a table', async ({ pom }) => {
+  // @smoke: one of the few critical tests that must pass before the full suite runs in CI.
+  test('User can book a table', { tag: '@smoke' }, async ({ pom }) => {
     // Steps 1–3: party size, table, date, time, name, email, phone, then "Review".
     await pom.bookingPortalPage.fillBooking(booking);
     // Step 4: click "Confirm Reservation". The fake server answers 201 ("created").
@@ -53,7 +54,8 @@ test.describe('Booking Portal', { tag: '@regression' }, () => {
 
   // NEGATIVE PATH: the server breaks. A real server can't be made to fail on demand,
   // but a fake one can: we answer 500 ("internal server error").
-  test('User sees an error when the booking server fails', async ({ pom }) => {
+  // @smoke: a partner failure the user must always be told about.
+  test('User sees an error when the booking server fails', { tag: '@smoke' }, async ({ pom }) => {
     await pom.bookingPortalPage.fillBooking(booking);
     await pom.bookingPortalPage.confirmReservationWithServerResponse(500);
     // The user sees the error, can still click Confirm, and does NOT see "confirmed".
