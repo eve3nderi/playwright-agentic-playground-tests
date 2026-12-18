@@ -4,7 +4,8 @@
 // not in every test.
 //
 // The methods come in two kinds:
-//  - ACTION methods (fillBooking, confirm...) do things, like a user would.
+//  - ACTION methods (fillBooking, confirmReservationWithServerResponse) do things,
+//    like a user would.
 //  - CHECK methods (expect...) hold the test's goal: what the user should see,
 //    or what the server should receive.
 
@@ -13,7 +14,7 @@
 // the check passes, so we never need fixed waits like "sleep 2 seconds".
 import { type Page, type Request, expect } from '@playwright/test';
 
-// The data a test types into the booking form.
+// The data a test types into the booking form (the values live in data/booking.ts).
 export type Booking = {
   partySize: string;  // '1' to '10', as shown in the dropdown
   tableType: string;  // 'Standard Table', 'Group Booking' or 'Private Dining'
@@ -62,62 +63,64 @@ export class BookingPortalPage {
 
     // We should now be on STEP 4 (Confirm). Checking its heading makes sure the form
     // really moved on, so a later failure points at the right step.
-    await expect(this.page.getByRole('heading', { name: 'Confirm', level: 2 })).toBeVisible();
+    // exact: true because matching is otherwise partial and ignores capitals, so
+    // 'Confirm' would also match the heading "Reservation confirmed!".
+    await expect(this.page.getByRole('heading', { name: 'Confirm', exact: true, level: 2 })).toBeVisible();
   }
 
-  // Clicks "Confirm Reservation" with a FAKE server answer, and returns the request
-  // the page sent, so a test can look inside it.
+  // Clicks "Confirm Reservation" with a FAKE server answer, and returns a list of
+  // every booking request the page sent, so a test can look inside them or count them.
   //   status 201 = "created" (booking saved)
   //   status 500 = "internal server error" (something broke on the server)
-  async confirmReservationWithServerResponse(status: number) {
-    // page.route catches any request to this address before it leaves the browser
-    // and answers it ourselves with route.fulfill. The real server is never contacted.
-    // '**' means "any start of the address".
-    // Calling this method again replaces the earlier answer, because Playwright uses
-    // the NEWEST matching route. The retry test relies on this: first 500, then 201.
-    await this.page.route('**/api/mock/reservations', (route) => route.fulfill({ status, json: {} }));
-    // Start listening for the request BEFORE clicking, so we can't miss it.
-    // (No `await` here: we only start listening. We wait for it on the last line.)
-    const sentRequest = this.page.waitForRequest('**/api/mock/reservations');
-    await this.page.getByRole('button', { name: 'Confirm Reservation' }).click();
-    return sentRequest;
-  }
-
-  // Double-clicks "Confirm Reservation" with a fake server answer, and returns a list
-  // of EVERY booking request the page sent, so a test can count them.
-  async confirmReservationByDoubleClick(status: number): Promise<Request[]> {
-    // An empty list that fills up as requests happen.
+  //   clickCount 1 = a normal click; 2 = a quick double-click, like an impatient user
+  async confirmReservationWithServerResponse(status: number, clickCount = 1): Promise<Request[]> {
+    // An empty list that fills up as booking requests happen.
     const sentRequests: Request[] = [];
     // page.on('request') runs for every network call the page makes.
     // We keep only the ones going to the booking server.
     this.page.on('request', (request) => {
       if (request.url().endsWith('/api/mock/reservations')) sentRequests.push(request);
     });
-    // Same fake server answer as in confirmReservationWithServerResponse.
+    // page.route catches any request to this address before it leaves the browser
+    // and answers it ourselves with route.fulfill. The real server is never contacted.
+    // '**' means "any start of the address".
+    // Calling this method again replaces the earlier answer, because Playwright uses
+    // the NEWEST matching route. The retry test relies on this: first 500, then 201.
     await this.page.route('**/api/mock/reservations', (route) => route.fulfill({ status, json: {} }));
-    // dblclick sends two clicks very quickly, like an impatient user.
-    await this.page.getByRole('button', { name: 'Confirm Reservation' }).dblclick();
+    // Start listening for the first request BEFORE clicking, so we can't miss it.
+    // (No `await` here: we only start listening. We wait for it after the click.)
+    const firstRequest = this.page.waitForRequest('**/api/mock/reservations');
+    // clickCount: 2 sends both clicks straight away, without waiting for the button
+    // to be clickable again, which is exactly what a fast double-click does.
+    await this.page.getByRole('button', { name: 'Confirm Reservation' }).click({ clickCount });
+    // Make sure the booking was really sent before handing the list back.
+    await firstRequest;
     return sentRequests;
   }
 
   // CHECK: the booking succeeded. `summary` is the list of values the user should see
   // on the success screen, in order: party, table type, date and time, name.
   async expectReservationConfirmed(summary: string[]) {
-    await expect(this.page.getByRole('heading', { name: 'Reservation confirmed!' })).toBeVisible();
+    // The success screen: the <section> that holds the "Reservation confirmed!" heading.
+    // Checking inside it proves the values belong to the confirmation, not to some
+    // other part of the page. Kept as a constant because it's used 3 times below.
+    const successScreen = this.page.locator('section', {
+      has: this.page.getByRole('heading', { name: 'Reservation confirmed!' }),
+    });
+    await expect(successScreen).toBeVisible();
     // The summary is a list of label/value pairs; each value has the role "definition".
-    // The review screen has the same kind of list, but it's hidden now, and getByRole
-    // skips hidden elements, so we only get the success summary.
     // toHaveText with a list checks every value, in order.
-    await expect(this.page.getByRole('definition')).toHaveText(summary);
+    await expect(successScreen.getByRole('definition')).toHaveText(summary);
     // The booking reference is random every time (e.g. WDU-519889), so we check its
     // FORMAT: "WDU-" followed by exactly 6 digits. ^ and $ mean "nothing before or after".
-    await expect(this.page.getByText(/^WDU-\d{6}$/)).toBeVisible();
+    await expect(successScreen.getByText(/^WDU-\d{6}$/)).toBeVisible();
   }
 
   // CHECK: the booking failed in a way the user can recover from.
   async expectReservationFailed(message: string) {
-    // 1. The user can see the error message.
-    await expect(this.page.getByText(message)).toBeVisible();
+    // 1. The user can see the error message. exact: true means the WHOLE message
+    //    must match, so a different, longer message would fail the test.
+    await expect(this.page.getByText(message, { exact: true })).toBeVisible();
     // 2. The user can try again: the Confirm button is still clickable.
     await expect(this.page.getByRole('button', { name: 'Confirm Reservation' })).toBeEnabled();
     // 3. The user is NOT told the booking worked.
@@ -126,8 +129,9 @@ export class BookingPortalPage {
 
   // CHECK: how many booking requests reached the server.
   // Call this AFTER checking the confirmation: by then every click has already sent
-  // its request, so the count is final.
-  async expectReservationsSentToServer(sentRequests: Request[], count: number) {
+  // its request, so the count is final. (A plain, non-retrying check is right here:
+  // the requests aren't on the page, they're a list we collected.)
+  async expectBookingRequestCount(sentRequests: Request[], count: number) {
     expect(sentRequests).toHaveLength(count);
   }
 
@@ -135,7 +139,7 @@ export class BookingPortalPage {
   // POST is the kind of request used to send new data (here, a new booking).
   // postDataJSON() reads the data inside the request; toEqual checks it matches
   // `expectedData` exactly, with no missing or extra fields.
-  async expectReservationSentToServer(sentRequest: Request, expectedData: Record<string, string>) {
+  async expectBookingDataSentToServer(sentRequest: Request, expectedData: Record<string, string>) {
     expect(sentRequest.method()).toBe('POST');
     expect(sentRequest.postDataJSON()).toEqual(expectedData);
   }

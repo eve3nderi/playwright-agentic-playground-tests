@@ -222,6 +222,8 @@ playwright-utils/
     flaky-loader-component.ts       # One class per challenge card
     dynamic-login-component.ts
     booking-portal-page.ts          # A separate page, so a page object, not a component
+  data/
+    booking.ts               # Test data, kept in one place and imported by specs
   helpers/
     dates.ts                 # Data factories, utilities
 ```

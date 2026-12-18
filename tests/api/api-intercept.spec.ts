@@ -1,10 +1,6 @@
 import { test } from '../../playwright-utils/fixtures';
-import type { User } from '../../playwright-utils/pages/api-intercept-component';
-
-const users: User[] = [
-  { id: 1, name: 'Ada Lovelace', email: 'ada@example.com', role: 'Admin' },
-  { id: 2, name: 'Alan Turing', email: 'alan@example.com', role: 'Tester' },
-];
+// The made-up user list the fake server sends back (kept in one shared data file).
+import { users } from '../../playwright-utils/data/users';
 
 test.describe('API Intercept', { tag: '@regression' }, () => {
   test.beforeEach(async ({ pom }) => {
