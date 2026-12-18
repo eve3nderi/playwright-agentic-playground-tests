@@ -201,7 +201,7 @@ projects: [
 
 `tests/` is for spec files and setup files only — everything executable by the test runner. All support code lives in `playwright-utils/`.
 
-In this project, specs are grouped by course section (`tests/section<N>/<challenge>.spec.ts`), not by user role. The AI Playground is one page made of challenge cards, so each card is a component-level page object.
+In this project, specs are grouped by course section (`tests/section<N>/<challenge>.spec.ts`), not by user role. Tests that fake or check server traffic (`page.route`) go in `tests/api/`. The AI Playground is one page made of challenge cards, so each card is a component-level page object; a separate page reached from it (such as the Booking Portal) gets a page-level object.
 
 ```
 tests/
@@ -210,6 +210,9 @@ tests/
     dynamic-selectors.spec.ts
     moving-target.spec.ts
     invisible-success.spec.ts
+  api/                       # Tests that fake or check server traffic (page.route)
+    api-intercept.spec.ts
+    booking-portal.spec.ts
 
 playwright-utils/
   fixtures/
@@ -218,8 +221,11 @@ playwright-utils/
   pages/
     flaky-loader-component.ts       # One class per challenge card
     dynamic-login-component.ts
+    booking-portal-page.ts          # A separate page, so a page object, not a component
+  data/
+    booking.ts               # Test data, kept in one place and imported by specs
   helpers/
-    test-data.ts             # Data factories, utilities
+    dates.ts                 # Data factories, utilities
 ```
 
 For apps with a login, group specs by role instead (`tests/student/`, `tests/admin/`, `tests/guest/`) alongside `tests/auth.setup.ts`.
