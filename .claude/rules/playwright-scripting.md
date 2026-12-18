@@ -652,6 +652,18 @@ Keep each piece of test data in one place (for example a `data/` folder) and imp
 
 **Why:** if a value changes, it is fixed in one file, not hunted down across every spec.
 
+## CI and Tags
+
+CI has two stages: **smoke** blocks every pull request; **regression** runs everything else after a merge to `main` (see the CI section of `CLAUDE.md`). These rules keep that gate fast and trustworthy.
+
+1. **Every test is tagged.** Tag each `test.describe` with `{ tag: '@regression' }`. Add `{ tag: '@smoke' }` to a single test only if its failure should block every merge.
+2. **Keep smoke small: one test per critical risk.** A handful of tests in total, each covering a different risk (e.g. the main journey, a partner failure). Before adding a smoke test, name the risk it covers that the others don't; if you can't, it belongs in regression.
+3. **The blocking gate should not depend on systems we don't control.** In smoke tests, fake outside services (payments, partner APIs) with `page.route`, so another company's outage can't block a merge. Tests against the real outside service go in regression. Follow this as far as the project allows: on the AI Playground the whole site is someone else's, so smoke tests still load it.
+4. **Prove a new test is stable before committing.** Run it with `--repeat-each=5`. CI machines are slower, so timing problems show up there first.
+5. **"Flaky" in CI is a bug to investigate, not a pass.** CI retries failed tests to make flakiness visible, not to hide it. Find the cause (trace, `/pw-debug-actions`) and fix the test or report the app bug.
+6. **A CI or config change is done only after a green GitHub run.** Running locally with `CI=1` is not enough: the local machine differs (it has a screen, other speed, other network).
+7. **Don't add page loads lightly.** Open the page once per test (in `beforeEach`), and don't add extra CI runs (e.g. a nightly schedule) without checking the site's bot protection: too many loads trigger its CAPTCHA, which must never be bypassed.
+
 ## Workflow
 
 ### Never Weaken a Test to Make It Pass

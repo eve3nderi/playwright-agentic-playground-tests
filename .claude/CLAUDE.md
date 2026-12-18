@@ -59,7 +59,7 @@ Playwright skills live only in this project (local only, not committed). Keep th
 
 Two rule files in `.claude/rules/` load automatically when working in `tests/`:
 
-- `playwright-scripting.md` — how each line of a test is written: user-facing locators first (IDs only as a fallback on pages we don't own), auto-retrying assertions, no fixed waits or preemptive timeouts, user-behaviour test titles, and running the tests plus `npm run typecheck` before and after each change. Wins on assertions if the two disagree.
+- `playwright-scripting.md` — how each line of a test is written: user-facing locators first (IDs only as a fallback on pages we don't own), auto-retrying assertions, no fixed waits or preemptive timeouts, user-behaviour test titles, CI tags and keeping the smoke gate small, and running the tests plus `npm run typecheck` before and after each change. Wins on assertions if the two disagree.
 - `playwright-architecture.md` — how tests are organised: page objects (one component per challenge card) in `playwright-utils/`, reached through the `pom` fixture.
 
 The specs in `tests/section3/` use page objects: one component per challenge card in `playwright-utils/pages/`, plus a shared `ToastComponent` for the page-wide toast, opened through `PlaygroundPage.open()`. The specs in `tests/api/` fake server answers with `page.route`: the API Intercept card, and the Booking Portal (a separate page with its own `BookingPortalPage`, reached through `PlaygroundPage.openBookingPortal()`).
@@ -75,5 +75,5 @@ Tests check what a real user sees: if the user can't see an outcome, the test mu
 
 The site's hosting shows a CAPTCHA (`/.well-known/sgcaptcha/`) to cloud machines that load it too often, so CI keeps page loads low. A failure saying "Playground page did not load … CAPTCHA" is that bot protection, not a test bug. Never try to get around it.
 
-In CI (`CI=true`) the config switches to headless, a 1920×1080 window, 2 retries, 1 worker and the `github` reporter. On failure, traces are uploaded as the `test-results` artifact (and the HTML report as `playwright-report`) for 14 days; use `/pw-debug-actions` to investigate. Tag a test `{ tag: '@smoke' }` only if a failure should block everything else.
+In CI (`CI=true`) the config switches to headless, a 1920×1080 window, 2 retries, 1 worker and the `github` reporter. On failure, traces are uploaded as the `test-results` artifact (and the HTML report as `playwright-report`) for 14 days; use `/pw-debug-actions` to investigate. How to tag tests and keep the gate trustworthy is in "CI and Tags" in `rules/playwright-scripting.md`.
 
