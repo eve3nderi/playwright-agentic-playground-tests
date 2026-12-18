@@ -224,8 +224,10 @@ playwright-utils/
     booking-portal-page.ts          # A separate page, so a page object, not a component
   data/
     booking.ts               # Test data, kept in one place and imported by specs
+    hars/                    # Recordings of real server answers (HAR), replayed by tests
   helpers/
     dates.ts                 # Data factories, utilities
+    har.ts                   # Reads the data inside a HAR recording
 ```
 
 For apps with a login, group specs by role instead (`tests/student/`, `tests/admin/`, `tests/guest/`) alongside `tests/auth.setup.ts`.
