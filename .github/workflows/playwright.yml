@@ -24,11 +24,11 @@ jobs:
     timeout-minutes: 15      # safety net: stop a stuck run instead of waiting forever
     steps:
       # Download this repository's code onto the runner.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Install Node.js (same major version as on our Mac). `cache: npm` re-uses
       # downloaded packages between runs, so installs are faster.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: npm
@@ -47,13 +47,13 @@ jobs:
       - run: npx playwright test --grep @smoke
 
       # If something failed, save the traces and the HTML report as downloadable files.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: test-results   # the name /pw-debug-actions looks for
           path: test-results/
           retention-days: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
@@ -68,8 +68,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: npm
@@ -79,13 +79,13 @@ jobs:
       # Run every test.
       - run: npx playwright test
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: test-results
           path: test-results/
           retention-days: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report

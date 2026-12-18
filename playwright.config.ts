@@ -30,7 +30,7 @@ export default defineConfig({
     /* Base URL to use in actions like `await page.goto('')`. */
     baseURL: 'https://webdriveruniversity.com/AI-Playground/index.html',
     /* Headed on our Mac so we can watch; headless in CI, where there is no screen. */
-    headless: !process.env.CI,
+    headless: !!process.env.CI,
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },
