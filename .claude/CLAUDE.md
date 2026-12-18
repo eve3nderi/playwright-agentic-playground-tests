@@ -69,8 +69,10 @@ Tests check what a real user sees: if the user can't see an outcome, the test mu
 
 `.github/workflows/playwright.yml` runs on every push to `main`, every pull request, and on demand (Actions tab → "Run workflow"). Two stages:
 
-1. **smoke** — type-check, then only tests tagged `@smoke` (the few critical ones). Must pass.
-2. **regression** — the full suite, only if smoke passed.
+1. **smoke** — type-check, then only tests tagged `@smoke` (the few critical ones). Must pass. Runs on every pull request and push to `main`.
+2. **regression** — every other test (`--grep-invert @smoke`), only if smoke passed, and only on pushes to `main` and manual runs (not on pull requests).
+
+The site's hosting shows a CAPTCHA (`/.well-known/sgcaptcha/`) to cloud machines that load it too often, so CI keeps page loads low. A failure saying "Playground page did not load … CAPTCHA" is that bot protection, not a test bug. Never try to get around it.
 
 In CI (`CI=true`) the config switches to headless, a 1920×1080 window, 2 retries, 1 worker and the `github` reporter. On failure, traces are uploaded as the `test-results` artifact (and the HTML report as `playwright-report`) for 14 days; use `/pw-debug-actions` to investigate. Tag a test `{ tag: '@smoke' }` only if a failure should block everything else.
 
