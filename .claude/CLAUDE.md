@@ -19,7 +19,7 @@ npm run report                             # open the HTML report from the last 
 
 ## Setup notes
 
-- Tests run in **Chromium only**, **headed** (`headless: false`) and maximized. Firefox and WebKit are commented out in the config; WebKit can't run on this Mac (macOS 14 only gets a frozen WebKit build that this Playwright version can't drive).
+- Tests run in **Chromium only**: **headed** and maximized locally, **headless** at 1920×1080 in CI (switched by `process.env.CI`). Firefox and WebKit are commented out in the config; WebKit can't run on this Mac (macOS 14 only gets a frozen WebKit build that this Playwright version can't drive).
 - `fullyParallel: false`; the reporter is HTML; traces are kept on failure (`test-results/`).
 - Tests use `page.goto('')` — the `baseURL` already points at the AI Playground page, which counts as the home page.
 - Tests are organised by course section: `tests/section<N>/<challenge>.spec.ts`. Tests that fake or check server traffic (`page.route`) go in `tests/api/`.
@@ -47,7 +47,7 @@ Playwright skills live only in this project (local only, not committed). Keep th
 | `/pw-new-test` | Write a new test from steps | Assumes app source is available; locally modified (type-check, keep one-line "why" comments, stop on app bugs). |
 | `/pw-debug-test` | Find out why a test fails, using its trace | |
 | `/pw-debug-live` | Pause a test mid-run and inspect the live page | Needs `playwright-cli`. |
-| `/pw-debug-actions` | Debug a test that failed on GitHub Actions | Not usable yet — no CI. |
+| `/pw-debug-actions` | Debug a test that failed on GitHub Actions | Needs `gh auth login` first, to download CI traces. |
 | `/pw-test-audit` | Fresh-eyes review of a new test against the rules | Reviews uncommitted git changes only. |
 | `/pw-coverage-planner` | Plan which tests a feature needs (positive, edge, negative) | Hands the plan to `pw-new-test`. |
 | `/pw-refactor-into-pom` | Convert existing tests to page objects | Locally modified (keeps tests' pass/fail results, stops on app bugs). |
@@ -63,4 +63,16 @@ Two rule files in `.claude/rules/` load automatically when working in `tests/`:
 
 The specs in `tests/section3/` use page objects: one component per challenge card in `playwright-utils/pages/`, plus a shared `ToastComponent` for the page-wide toast, opened through `PlaygroundPage.open()`. The specs in `tests/api/` fake server answers with `page.route`: the API Intercept card, and the Booking Portal (a separate page with its own `BookingPortalPage`, reached through `PlaygroundPage.openBookingPortal()`).
 
-Tests check what a real user sees: if the user can't see an outcome, the test must fail. `invisible-success.spec.ts` fails on purpose for this reason (the page hides its confirmation), so `npm test` currently reports 1 expected failure.
+Tests check what a real user sees: if the user can't see an outcome, the test must fail. `invisible-success.spec.ts` fails on purpose for this reason (the page hides its confirmation), so it is marked with `test.fail()`: `npm test` passes while the bug exists, and that test turns red if the site fixes it.
+
+## CI (GitHub Actions)
+
+`.github/workflows/playwright.yml` runs on every push to `main`, every pull request, and on demand (Actions tab → "Run workflow"). Two stages:
+
+1. **smoke** — type-check, then only tests tagged `@smoke` (the few critical ones). Must pass. Runs on every pull request and push to `main`.
+2. **regression** — every other test (`--grep-invert @smoke`), only if smoke passed, and only on pushes to `main` and manual runs (not on pull requests).
+
+The site's hosting shows a CAPTCHA (`/.well-known/sgcaptcha/`) to cloud machines that load it too often, so CI keeps page loads low. A failure saying "Playground page did not load … CAPTCHA" is that bot protection, not a test bug. Never try to get around it.
+
+In CI (`CI=true`) the config switches to headless, a 1920×1080 window, 2 retries, 1 worker and the `github` reporter. On failure, traces are uploaded as the `test-results` artifact (and the HTML report as `playwright-report`) for 14 days; use `/pw-debug-actions` to investigate. Tag a test `{ tag: '@smoke' }` only if a failure should block everything else.
+

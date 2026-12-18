@@ -7,7 +7,8 @@ test.describe('API Intercept', { tag: '@regression' }, () => {
     await pom.playgroundPage.open();
   });
 
-  test('User sees the user list returned by the server', async ({ pom }) => {
+  // @smoke: critical check that data from the server reaches the user.
+  test('User sees the user list returned by the server', { tag: '@smoke' }, async ({ pom }) => {
     await pom.apiInterceptComponent.fetchUserDataWithServerResponse(200, users);
     await pom.apiInterceptComponent.expectStatusMessage('✓ 2 users loaded');
     await pom.apiInterceptComponent.expectUsersShown(users);

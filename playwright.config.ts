@@ -22,12 +22,15 @@ export default defineConfig({
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
+  /* In CI, `github` shows failures right on the pull request; html builds the report
+     without trying to open a browser. Locally, the html report as before. */
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
     baseURL: 'https://webdriveruniversity.com/AI-Playground/index.html',
-    headless: false,
+    /* Headed on our Mac so we can watch; headless in CI, where there is no screen. */
+    headless: !!process.env.CI,
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },
@@ -38,11 +41,11 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        viewport: null,
-        deviceScaleFactor: undefined,
-        launchOptions: {
-          args: ['--start-maximized'],
-        },
+        /* Locally: a maximized window. In CI there is no screen to maximize on,
+           so use a fixed desktop size instead. */
+        ...(process.env.CI
+          ? { viewport: { width: 1920, height: 1080 } }
+          : { viewport: null, deviceScaleFactor: undefined, launchOptions: { args: ['--start-maximized'] } }),
       },
     },
 
