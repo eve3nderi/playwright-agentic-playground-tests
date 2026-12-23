@@ -24,7 +24,7 @@ UPDATE_HAR=1 npx playwright test -g "recorded"   # re-record the real user list 
 - `fullyParallel: false`; the reporter is HTML; traces are kept on failure (`test-results/`).
 - Tests use `page.goto('')` — the `baseURL` already points at the AI Playground page, which counts as the home page.
 - Tests are organised by course section: `tests/section<N>/<challenge>.spec.ts`. Tests that fake or check server traffic (`page.route`) go in `tests/api/`; Booking Portal form rules (no server involved) go in `tests/booking/`.
-- Git repository (branch `main`). `.claude/skills/` is kept out of git (course material); `CLAUDE.md` and `rules/` are committed.
+- Git repository (branch `main`). `CLAUDE.md`, `rules/` and `skills/` are all committed (the course skills are shared with Artem Bondar's permission).
 
 ## Behaviour rules
 
@@ -40,7 +40,7 @@ UPDATE_HAR=1 npx playwright test -g "recorded"   # re-record the real user list 
 
 ### Project skills
 
-Playwright skills live only in this project (local only, not committed). Keep this list in sync when a skill is added or removed.
+Playwright skills live in this project and are committed; credits and my changes are in `skills/README.md`. Keep this list (and that file) in sync when a skill is added or removed.
 
 | Skill | Use it to | Notes |
 |---|---|---|
